@@ -1,0 +1,12 @@
+{
+  "name": "rekodo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun --filter \"*\" build",
+    "dev": "bun --filter \"@rekodo/react\" dev",
+    "typecheck": "bun --filter \"*\" typecheck"
+  }
+}
