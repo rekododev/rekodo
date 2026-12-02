@@ -195,6 +195,29 @@ export function createDashJsAdapter(
 
   const syncQualities = () => {
     if (!player || !lastContext) return;
+    if (player.getRepresentationsByType) {
+      const reps = player.getRepresentationsByType("video") ?? [];
+      const qualities: QualityLevel[] = reps.map((r, idx) => {
+        const bitrate =
+          r.bandwidth ?? (r.bitrateInKbit ? Math.round(r.bitrateInKbit * 1000) : undefined);
+        return {
+          id: r.index ?? idx,
+          label: r.height
+            ? `${r.height}p`
+            : bitrate
+              ? `${Math.round(bitrate / 1000)} kbps`
+              : `Level ${idx + 1}`,
+          bitrate,
+          width: r.width,
+          height: r.height,
+        };
+      });
+      const currentRep = player.getCurrentRepresentationForType?.("video");
+      const current = currentRep?.index ?? -1;
+      lastContext.onQualitiesChange(qualities, current);
+      return;
+    }
+
     const list = player.getBitrateInfoListFor?.("video") ?? [];
     const qualities: QualityLevel[] = list.map((b) => ({
       id: b.qualityIndex,
@@ -273,7 +296,11 @@ export function createDashJsAdapter(
         player.updateSettings?.({
           streaming: { abr: { autoSwitchBitrate: { video: false } } },
         });
-        player.setQualityFor?.("video", levelId, true);
+        if (player.setRepresentationForTypeByIndex) {
+          player.setRepresentationForTypeByIndex("video", levelId, true);
+        } else {
+          player.setQualityFor?.("video", levelId, true);
+        }
       }
     },
     setAudioTrack(trackId) {

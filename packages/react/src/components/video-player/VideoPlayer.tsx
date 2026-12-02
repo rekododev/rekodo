@@ -1,8 +1,13 @@
 import * as React from "react";
 import { cn } from "../../theme/utils";
 
-export type VideoPlayerVariant = "flat" | "cinema" | "crt";
-export type VideoPlayerAccent = "violet" | "amber" | "rose";
+export type VideoPlayerAccent =
+  | "violet"
+  | "amber"
+  | "rose"
+  | "emerald"
+  | "sky"
+  | "zinc";
 
 export interface VideoPlayerSubtitleOption {
   id: string | number;
@@ -102,18 +107,27 @@ const ACCENT_BG: Record<VideoPlayerAccent, string> = {
   violet: "bg-violet-500",
   amber: "bg-amber-400",
   rose: "bg-rose-500",
+  emerald: "bg-emerald-500",
+  sky: "bg-sky-400",
+  zinc: "bg-zinc-200",
 };
 
 const ACCENT_TEXT: Record<VideoPlayerAccent, string> = {
   violet: "text-violet-400",
   amber: "text-amber-400",
   rose: "text-rose-400",
+  emerald: "text-emerald-400",
+  sky: "text-sky-400",
+  zinc: "text-zinc-200",
 };
 
 const ACCENT_HOVER_BG: Record<VideoPlayerAccent, string> = {
   violet: "hover:bg-violet-600/95 hover:border-violet-400/60",
   amber: "hover:bg-amber-500/95 hover:border-amber-300/60 hover:text-zinc-950",
   rose: "hover:bg-rose-600/95 hover:border-rose-400/60",
+  emerald: "hover:bg-emerald-600/95 hover:border-emerald-400/60",
+  sky: "hover:bg-sky-500/95 hover:border-sky-300/60 hover:text-zinc-950",
+  zinc: "hover:bg-zinc-200/95 hover:border-zinc-100/60 hover:text-zinc-950",
 };
 
 const CONTROL_BTN_BASE =
@@ -426,10 +440,6 @@ export interface VideoPlayerProps
   thumbnails?: string;
   /** Optional title displayed subtly in the top bar. */
   title?: string;
-  /** Optional mono metadata tag (e.g. "1080P · 24FPS"). */
-  meta?: string;
-  /** Visual preset: `"flat"` (minimalist docked bar), `"cinema"` (edge-to-edge auto-fade), or `"crt"` (subtle scanlines). */
-  variant?: VideoPlayerVariant;
   /** Single restrained accent color. Default: `"violet"`. */
   accent?: VideoPlayerAccent;
   /** Controlled playback state. Omit to let VideoPlayer manage `<video>` state internally. */
@@ -498,6 +508,8 @@ export interface VideoPlayerProps
   onFullscreenToggle?: () => void;
   /** Optional ref forwarded to the internal `<video>` element. */
   videoRef?: React.Ref<HTMLVideoElement>;
+  /** Cross-origin mode for the internal `<video>` element (e.g. `"anonymous"` for CDN captions & screenshots). */
+  crossOrigin?: "" | "anonymous" | "use-credentials";
 }
 
 /**
@@ -512,8 +524,6 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
       poster,
       thumbnails,
       title,
-      meta,
-      variant = "flat",
       accent = "violet",
       isPlaying: controlledPlaying,
       currentTime: controlledCurrentTime,
@@ -548,6 +558,7 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
       onScreenshot,
       onFullscreenToggle,
       videoRef: externalVideoRef,
+      crossOrigin,
       children,
       className,
       ...props
@@ -854,10 +865,7 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
         data-controls-visible={!playing || anyPopoverOpen ? "true" : "false"}
         data-scrubbing={isScrubbing ? "true" : "false"}
         className={cn(
-          "rkd-video-player group/video relative bg-black text-zinc-100 select-none",
-          variant === "flat" && "rounded-lg border border-zinc-800/80",
-          variant === "crt" && "rounded-none border border-zinc-800/80",
-          variant === "cinema" && "rounded-none",
+          "rkd-video-player group/video relative rounded-lg border border-zinc-800/80 bg-black text-zinc-100 select-none",
           className
         )}
         {...props}
@@ -865,10 +873,7 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
         {/* Viewport */}
         <div
           ref={viewportRef}
-          className={cn(
-            "relative aspect-video w-full overflow-hidden bg-black",
-            variant === "flat" ? "rounded-lg" : "rounded-none"
-          )}
+          className="relative aspect-video w-full overflow-hidden rounded-lg bg-black"
         >
           {children ? (
             children
@@ -877,6 +882,7 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
               ref={mergedVideoRef}
               src={src}
               poster={poster}
+              crossOrigin={crossOrigin}
               loop={loop}
               playsInline
               onClick={handlePlayPause}
@@ -899,27 +905,8 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
             />
           )}
 
-          {/* Subtle CRT scanlines + vignette */}
-          {variant === "crt" && (
-            <>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.12]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(0deg, rgba(0,0,0,0.75) 0px, rgba(0,0,0,0.75) 1px, transparent 1px, transparent 3px)",
-                }}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{ boxShadow: "inset 0 0 48px rgba(0,0,0,0.65)" }}
-              />
-            </>
-          )}
-
           {/* Minimal top whisper (no bg, only shown on hover or pause) */}
-          {(title || meta) && (
+          {title && (
             <div
               className={cn(
                 "pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition-opacity duration-200",
@@ -928,16 +915,9 @@ export const VideoPlayer = React.forwardRef<HTMLDivElement, VideoPlayerProps>(
                   : "opacity-100"
               )}
             >
-              {title && (
-                <span className="truncate text-xs font-medium tracking-tight text-zinc-100">
-                  {title}
-                </span>
-              )}
-              {meta && (
-                <span className="shrink-0 font-mono text-[10px] tracking-wider text-zinc-300">
-                  {meta}
-                </span>
-              )}
+              <span className="truncate text-xs font-medium tracking-tight text-zinc-100">
+                {title}
+              </span>
             </div>
           )}
 

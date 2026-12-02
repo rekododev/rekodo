@@ -8,15 +8,15 @@ Guidance for AI coding agents working with **Rekodo** (both when building apps u
 
 **Rekodo** is a nocturnal, audio-first UI library and headless media engine shaped by vinyl kissaten, late-night cassette culture, and underground live houses.
 
-- **UI Package:** `@rekodo/react` (`v0.1.5`) — 46 React 18/19 components built on Tailwind CSS v4, `tailwind-variants`, and `@radix-ui/react-slot`.
+- **UI Package:** `@rekodo/react` (`v0.1.6`) — 46 React 18/19 components built on Tailwind CSS v4, `tailwind-variants`, and `@radix-ui/react-slot`.
 - **Styles entry:** `@rekodo/react/styles.css`
-- **Headless Player Package:** `@rekodo/player` (`v0.0.3`) — zero-dependency audio & video playback engine with subpath exports:
+- **Headless Player Package:** `@rekodo/player` (`v0.0.4`) — zero-dependency audio & video playback engine with subpath exports:
   - `@rekodo/player` — Core `MediaEngine`, `QueueManager`, chapters/segments, A-B loop, LRC lyrics parser, Media Session API, persistence, keyboard shortcuts.
   - `@rekodo/player/audio` — `createAudioPlayer()`, Web Audio `AudioAnalyser`, `extractWaveformPeaks()` / `extractPeaksFromUrl()`.
   - `@rekodo/player/video` — `createVideoPlayer()`, Fullscreen, Picture-in-Picture, WebVTT `TextTrack` captions, auto-idle controller.
-  - `@rekodo/player/streaming` — BYO adapters: `createHlsJsAdapter(Hls)`, `createNativeHlsAdapter()`, `createDashJsAdapter(dashjs)`.
+  - `@rekodo/player/streaming` — BYO adapters: `createHlsJsAdapter(Hls)`, `createNativeHlsAdapter()`, `createDashJsAdapter(dashjs)` (supports dashjs v4 & v5).
   - `@rekodo/player/react` — Tear-free React 18/19 hooks (`PlayerProvider`, `usePlayerContext`, `usePlayerState`, `useAudioPlayer`, `useVideoPlayer`, `useAudioAnalyser`, `useKeyboardShortcuts`).
-- **Audio & media model:** Core audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are 100% presentational & engine-agnostic — they accept controlled props (`isPlaying` / `isSpinning`, `progress`, `currentTime`, `onPlayPause`, `onSeek`) and never bundle an audio engine. Higher-level decks (`AudioPlayer`, `VideoPlayer`) support standalone HTML5 playback when `src` is provided as well as full controlled mode paired with `@rekodo/player`. `VideoPlayer` supports WebVTT `thumbnails` scrub previews, `chapters`, `subtitles` + caption scaling, `audioTracks`, `qualities`, `isPiP`, and `enableScreenshot`.
+- **Audio & media model:** Core audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are 100% presentational & engine-agnostic — they accept controlled props (`isPlaying` / `isSpinning`, `progress`, `currentTime`, `onPlayPause`, `onSeek`) and never bundle an audio engine. Higher-level decks (`AudioPlayer`, `VideoPlayer`) support standalone HTML5 playback when `src` is provided as well as full controlled mode paired with `@rekodo/player`. `VideoPlayer` supports 6 accents (`violet`, `amber`, `rose`, `emerald`, `sky`, `zinc`), WebVTT `thumbnails` scrub previews, `chapters`, `subtitles` + caption scaling, `audioTracks`, `qualities`, `isPiP`, `crossOrigin`, and `enableScreenshot`.
 
 ---
 

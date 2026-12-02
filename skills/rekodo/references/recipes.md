@@ -114,7 +114,6 @@ export function HlsVideoMonitor() {
       poster="/video/sprite-fight/poster.webp"
       thumbnails="/video/sprite-fight/thumbnails.vtt"
       title={video.currentTrack?.title}
-      variant="flat"
       accent="violet"
       isPlaying={video.isPlaying}
       currentTime={video.currentTime}

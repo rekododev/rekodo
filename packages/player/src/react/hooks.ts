@@ -78,14 +78,24 @@ export function useAudioPlayer(
   options?: AudioPlayerOptions
 ): UseAudioPlayerResult {
   const playerRef = React.useRef<AudioPlayerEngine | null>(null);
+  const destroyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   if (!playerRef.current) {
     playerRef.current = createAudioPlayer(options);
   }
   const player = playerRef.current;
 
   React.useEffect(() => {
+    if (destroyTimerRef.current !== null) {
+      clearTimeout(destroyTimerRef.current);
+      destroyTimerRef.current = null;
+    }
     return () => {
-      player.destroy();
+      destroyTimerRef.current = setTimeout(() => {
+        player.destroy();
+        if (playerRef.current === player) {
+          playerRef.current = null;
+        }
+      }, 0);
     };
   }, [player]);
 
@@ -183,14 +193,24 @@ export function useVideoPlayer(
   options?: VideoPlayerOptions
 ): UseVideoPlayerResult {
   const playerRef = React.useRef<VideoPlayerEngine | null>(null);
+  const destroyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   if (!playerRef.current) {
     playerRef.current = createVideoPlayer(options);
   }
   const player = playerRef.current;
 
   React.useEffect(() => {
+    if (destroyTimerRef.current !== null) {
+      clearTimeout(destroyTimerRef.current);
+      destroyTimerRef.current = null;
+    }
     return () => {
-      player.destroy();
+      destroyTimerRef.current = setTimeout(() => {
+        player.destroy();
+        if (playerRef.current === player) {
+          playerRef.current = null;
+        }
+      }, 0);
     };
   }, [player]);
 

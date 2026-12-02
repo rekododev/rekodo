@@ -1,6 +1,6 @@
 {
   "name": "@rekodo/player",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Headless, framework-agnostic audio & video playback engine with streaming (HLS/DASH), chapters, A-B loop, Web Audio analysis, Media Session, and React hooks.",
   "author": "Kur Zagin <Rekodo>",
   "license": "Apache-2.0",

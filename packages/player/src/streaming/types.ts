@@ -47,6 +47,15 @@ export interface DashJsMediaInfo {
   labels?: Array<{ text?: string }>;
 }
 
+export interface DashJsRepresentation {
+  id?: string;
+  index?: number;
+  bitrateInKbit?: number;
+  bandwidth?: number;
+  width?: number;
+  height?: number;
+}
+
 export interface DashJsPlayerLike {
   initialize(view?: HTMLMediaElement, source?: string, autoPlay?: boolean): void;
   attachSource?(url: string): void;
@@ -56,6 +65,13 @@ export interface DashJsPlayerLike {
   getBitrateInfoListFor?(type: "video" | "audio"): DashJsBitrateInfo[];
   getQualityFor?(type: "video" | "audio"): number;
   setQualityFor?(type: "video" | "audio", value: number, forceReplace?: boolean): void;
+  getRepresentationsByType?(type: "video" | "audio"): DashJsRepresentation[];
+  getCurrentRepresentationForType?(type: "video" | "audio"): DashJsRepresentation | null;
+  setRepresentationForTypeByIndex?(
+    type: "video" | "audio",
+    index: number,
+    forceReplace?: boolean
+  ): void;
   updateSettings?(settings: Record<string, unknown>): void;
   getTracksFor?(type: "audio" | "video"): DashJsMediaInfo[];
   getCurrentTrackFor?(type: "audio" | "video"): DashJsMediaInfo | null;

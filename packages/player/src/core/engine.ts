@@ -118,6 +118,7 @@ export class MediaEngine {
   protected media: HTMLMediaElement | null = null;
   protected ownsElement = false;
   protected activeAdapter: StreamingAdapter | null = null;
+  protected loadSeq = 0;
   protected boundMediaListeners: Array<[string, EventListener]> = [];
   protected retryAttempts = 0;
   protected retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -373,7 +374,10 @@ export class MediaEngine {
   }
 
   async toggle(): Promise<void> {
-    if (this.state.isPlaying) {
+    const currentlyPlaying = this.media
+      ? !this.media.paused && !this.media.ended
+      : this.state.isPlaying;
+    if (currentlyPlaying) {
       this.pause();
     } else {
       await this.play();
@@ -783,7 +787,18 @@ export class MediaEngine {
 
     if (!this.media) return;
 
+    const seq = ++this.loadSeq;
+    const media = this.media;
+
     this.detachActiveAdapter();
+
+    // Cleanly reset media element when switching between MSE adapters (HLS/DASH) and native sources
+    media.pause();
+    if ("srcObject" in media && media.srcObject) {
+      media.srcObject = null;
+    }
+    media.removeAttribute("src");
+    media.load();
 
     const matchedAdapter = this.streamingAdapters.find((a) =>
       a.canPlay(track.src, track.type)
@@ -791,27 +806,34 @@ export class MediaEngine {
 
     if (matchedAdapter) {
       this.activeAdapter = matchedAdapter;
-      await matchedAdapter.attach(this.media, track.src, {
+      await matchedAdapter.attach(media, track.src, {
         onQualitiesChange: (qualities: QualityLevel[], currentQuality: number) => {
+          if (this.loadSeq !== seq) return;
           this.updateState({ qualities, currentQuality });
           this.emitter.emit("qualitiesChange", { qualities, currentQuality });
         },
         onAudioTracksChange: (audioTracks: AudioTrackInfo[]) => {
+          if (this.loadSeq !== seq) return;
           this.updateState({ audioTracks });
           this.emitter.emit("audioTracksChange", audioTracks);
         },
         onError: (err: PlayerError) => {
+          if (this.loadSeq !== seq) return;
           this.handlePlaybackError(err);
         },
       });
+      if (this.destroyed || this.loadSeq !== seq || this.media !== media) {
+        matchedAdapter.detach(media);
+        return;
+      }
     } else {
-      this.media.src = track.src;
-      this.media.load();
+      media.src = track.src;
+      media.load();
     }
 
     if (startTime > 0) {
       try {
-        this.media.currentTime = startTime;
+        media.currentTime = startTime;
       } catch {
         // Will apply once metadata loads if needed
       }
