@@ -215,21 +215,22 @@ export class MediaEngine {
         : null;
 
     // Bind provided element or create detached audio element in browser environments
+    const initialTrack = qSnap.currentTrack;
     if (options.element) {
-      this.attachElement(options.element, false);
+      this.attachElement(options.element, false, { skipLoad: Boolean(initialTrack) });
     } else if (kind === "audio" && typeof document !== "undefined") {
       const audioEl = document.createElement("audio");
-      this.attachElement(audioEl, true);
+      this.attachElement(audioEl, true, { skipLoad: Boolean(initialTrack) });
     }
 
-    if (qSnap.currentTrack) {
+    if (initialTrack) {
       const resumeTime =
         this.persistence?.savePosition &&
-        saved.trackId === qSnap.currentTrack.id &&
+        saved.trackId === initialTrack.id &&
         typeof saved.currentTime === "number"
           ? saved.currentTime
           : 0;
-      void this.loadTrackInternal(qSnap.currentTrack, {
+      void this.loadTrackInternal(initialTrack, {
         autoPlay: options.autoPlay ?? false,
         startTime: resumeTime,
       });
@@ -277,7 +278,11 @@ export class MediaEngine {
   // Element Lifecycle
   // ---------------------------------------------------------------------------
 
-  attachElement(element: HTMLMediaElement, takeOwnership = false): void {
+  attachElement(
+    element: HTMLMediaElement,
+    takeOwnership = false,
+    opts?: { skipLoad?: boolean }
+  ): void {
     if (this.destroyed) return;
     if (this.media === element) return;
 
@@ -296,7 +301,7 @@ export class MediaEngine {
 
     this.bindMediaEvents(element);
 
-    if (this.state.currentTrack) {
+    if (!opts?.skipLoad && this.state.currentTrack) {
       void this.loadTrackInternal(this.state.currentTrack, {
         autoPlay: this.state.isPlaying,
         startTime: this.state.currentTime,

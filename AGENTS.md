@@ -8,9 +8,9 @@ Guidance for AI coding agents working with **Rekodo** (both when building apps u
 
 **Rekodo** is a nocturnal, audio-first UI library and headless media engine shaped by vinyl kissaten, late-night cassette culture, and underground live houses.
 
-- **UI Package:** `@rekodo/react` (`v0.1.6`) — 46 React 18/19 components built on Tailwind CSS v4, `tailwind-variants`, and `@radix-ui/react-slot`.
+- **UI Package:** `@rekodo/react` (`v0.1.7`) — 46 React 18/19 components built on Tailwind CSS v4, `tailwind-variants`, and `@radix-ui/react-slot`.
 - **Styles entry:** `@rekodo/react/styles.css`
-- **Headless Player Package:** `@rekodo/player` (`v0.0.4`) — zero-dependency audio & video playback engine with subpath exports:
+- **Headless Player Package:** `@rekodo/player` (`v0.0.5`) — zero-dependency audio & video playback engine with subpath exports:
   - `@rekodo/player` — Core `MediaEngine`, `QueueManager`, chapters/segments, A-B loop, LRC lyrics parser, Media Session API, persistence, keyboard shortcuts.
   - `@rekodo/player/audio` — `createAudioPlayer()`, Web Audio `AudioAnalyser`, `extractWaveformPeaks()` / `extractPeaksFromUrl()`.
   - `@rekodo/player/video` — `createVideoPlayer()`, Fullscreen, Picture-in-Picture, WebVTT `TextTrack` captions, auto-idle controller.

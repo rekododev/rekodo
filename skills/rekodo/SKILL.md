@@ -5,7 +5,7 @@ description: Build nocturnal, audio-first React interfaces and media players wit
 
 # Rekodo Skill
 
-Use this skill whenever the user wants to build, style, or debug React UI or audio/video playback using **Rekodo** (`@rekodo/react` v0.1.6 and `@rekodo/player` v0.0.4).
+Use this skill whenever the user wants to build, style, or debug React UI or audio/video playback using **Rekodo** (`@rekodo/react` v0.1.7 and `@rekodo/player` v0.0.5).
 
 ---
 
@@ -40,7 +40,7 @@ Use this skill whenever the user wants to build, style, or debug React UI or aud
 | :--- | :--- | :--- |
 | Analog tape deck | `CassettePlayer` | `title`, `artist`, `side` (`"A" \| "B"`), `isPlaying`, `progress` (`0..1`), `duration`, `accent="violet"`, `onPlayPause`, `onFlipSide`, `onSeek` |
 | Spinning vinyl record | `Vinyl` | `isSpinning`, `size` (`"xs" \| "sm" \| "md" \| "lg" \| "xl"`), `showTonearm`, `cover` |
-| All-in-one vinyl deck | `AudioPlayer` | `track` (`{ title, artist, cover?, src?, format?, bitrate?, duration? }`), `variant` (`"inline" \| "square" \| "compact" \| "floating"`), `showTonearm`, `repeatMode`, `shuffle`, `onPlayChange`, `onNext`, `onPrev` |
+| All-in-one vinyl deck | `AudioPlayer` | `track` (`{ title, artist, cover?, src?, format?, bitrate?, duration? }`), `variant` (`"inline" \| "square" \| "compact" \| "floating"`), `showTonearm`, `isPlaying`, `currentTime`, `duration`, `repeatMode`, `shuffle`, `onPlayChange`, `onSeek`, `onNext`, `onPrev` |
 | Minimalist video player | `VideoPlayer` | `accent` (`"violet" \| "amber" \| "rose" \| "emerald" \| "sky" \| "zinc"`), `src`, `poster`, `thumbnails` (WebVTT sprite URL), `title`, `videoRef`, `crossOrigin`, `isPlaying`, `currentTime`, `duration`, `buffered`, `volume`, `muted`, `playbackRate`, `loop`, `isFullscreen`, `isPiP`, `qualities`, `quality`, `audioTracks`, `activeAudioTrack`, `subtitles`, `activeSubtitle`, `chapters`, `enableScreenshot`, `onScreenshot`, `seekStep`, `skipStep`, plus `onPlayPause`, `onSeek`, `onVolumeChange`, `onMuteToggle`, `onPlaybackRateChange`, `onLoopChange`, `onPipToggle`, `onQualityChange`, `onAudioTrackChange`, `onSubtitleChange`, `onFullscreenToggle` |
 | Audio scrubber | `Waveform` | `variant` (`"bars" \| "mirror" \| "curve" \| "steps"`), `accent="violet"`, `progress` (`0..1`), `duration`, `peaks`, `showTime`, `onSeek` |
 | Frequency bars | `Equalizer` | `isPlaying`, `bars`, `size` (`"sm" \| "default" \| "lg"`), `color="violet"` |

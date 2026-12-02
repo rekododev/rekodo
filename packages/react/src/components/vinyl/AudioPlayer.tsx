@@ -27,14 +27,18 @@ export type AudioPlayerSpawnPosition =
   | { x: number; y: number };
 
 export interface AudioPlayerProps extends React.HTMLAttributes<HTMLDivElement> {
+  currentTime?: number;
   defaultExpanded?: boolean;
   defaultRepeatMode?: AudioPlayerRepeatMode;
   defaultShuffle?: boolean;
+  duration?: number;
+  isPlaying?: boolean;
   onClose?: () => void;
   onNext?: () => void;
   onPlayChange?: (isPlaying: boolean) => void;
   onPrev?: () => void;
   onRepeatModeChange?: (mode: AudioPlayerRepeatMode) => void;
+  onSeek?: (time: number) => void;
   onShuffleChange?: (shuffle: boolean) => void;
   repeatMode?: AudioPlayerRepeatMode;
   showTonearm?: boolean;
@@ -244,6 +248,9 @@ export function AudioPlayer({
   defaultExpanded = true,
   showTonearm,
   spawnPosition = "bottom-center",
+  isPlaying: controlledIsPlaying,
+  currentTime: controlledCurrentTime,
+  duration: controlledDuration,
   repeatMode: controlledRepeatMode,
   defaultRepeatMode = "off",
   onRepeatModeChange,
@@ -251,6 +258,7 @@ export function AudioPlayer({
   defaultShuffle = false,
   onShuffleChange,
   onPlayChange,
+  onSeek,
   onClose,
   onNext,
   onPrev,
@@ -259,10 +267,21 @@ export function AudioPlayer({
 }: AudioPlayerProps) {
   const resolvedShowTonearm =
     showTonearm ?? (variant === "inline" || variant === "floating");
-  const [isPlaying, setIsPlaying] = React.useState(false);
-  const [currentTime, setCurrentTime] = React.useState(0);
-  const [duration, setDuration] = React.useState(track.duration || 180);
+  const [uncontrolledIsPlaying, setUncontrolledIsPlaying] = React.useState(false);
+  const [uncontrolledCurrentTime, setUncontrolledCurrentTime] = React.useState(0);
+  const [uncontrolledDuration, setUncontrolledDuration] = React.useState(
+    track.duration || 180
+  );
+  const isPlaying = controlledIsPlaying ?? uncontrolledIsPlaying;
+  const currentTime = controlledCurrentTime ?? uncontrolledCurrentTime;
+  const duration = controlledDuration ?? uncontrolledDuration;
   const [isExpanded, setIsExpanded] = React.useState(defaultExpanded);
+
+  React.useEffect(() => {
+    if (track.duration && track.duration > 0) {
+      setUncontrolledDuration(track.duration);
+    }
+  }, [track.duration]);
 
   // Repeat & Shuffle state (supports controlled or uncontrolled)
   const [uncontrolledRepeatMode, setUncontrolledRepeatMode] =
@@ -376,38 +395,38 @@ export function AudioPlayer({
 
   const handleTrackEnded = () => {
     if (repeatMode === "one") {
-      setCurrentTime(0);
+      if (controlledCurrentTime === undefined) setUncontrolledCurrentTime(0);
       if (audioRef.current) {
         audioRef.current.currentTime = 0;
         audioRef.current.play().catch(() => {});
       }
-      setIsPlaying(true);
+      if (controlledIsPlaying === undefined) setUncontrolledIsPlaying(true);
     } else if (repeatMode === "all") {
       if (onNext) {
         onNext();
       } else {
-        setCurrentTime(0);
+        if (controlledCurrentTime === undefined) setUncontrolledCurrentTime(0);
         if (audioRef.current) {
           audioRef.current.currentTime = 0;
           audioRef.current.play().catch(() => {});
         }
-        setIsPlaying(true);
+        if (controlledIsPlaying === undefined) setUncontrolledIsPlaying(true);
       }
     } else {
       if (onNext) {
         onNext();
       } else {
-        setIsPlaying(false);
-        setCurrentTime(0);
+        if (controlledIsPlaying === undefined) setUncontrolledIsPlaying(false);
+        if (controlledCurrentTime === undefined) setUncontrolledCurrentTime(0);
       }
     }
   };
 
-  // Demo timer when no audio src is provided
+  // Demo timer when no audio src and not externally controlled
   React.useEffect(() => {
-    if (!isPlaying || track.src) return;
+    if (!isPlaying || track.src || controlledCurrentTime !== undefined) return;
     const timer = setInterval(() => {
-      setCurrentTime((prev) => {
+      setUncontrolledCurrentTime((prev) => {
         if (prev >= duration) {
           handleTrackEnded();
           return 0;
@@ -416,12 +435,14 @@ export function AudioPlayer({
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, duration, track.src, repeatMode, onNext]);
+  }, [isPlaying, duration, track.src, controlledCurrentTime, repeatMode, onNext]);
 
   const togglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     const next = !isPlaying;
-    setIsPlaying(next);
+    if (controlledIsPlaying === undefined) {
+      setUncontrolledIsPlaying(next);
+    }
     onPlayChange?.(next);
 
     if (audioRef.current && track.src) {
@@ -441,10 +462,13 @@ export function AudioPlayer({
   };
 
   const handleSeek = (newTime: number) => {
-    setCurrentTime(newTime);
+    if (controlledCurrentTime === undefined) {
+      setUncontrolledCurrentTime(newTime);
+    }
     if (audioRef.current) {
       audioRef.current.currentTime = newTime;
     }
+    onSeek?.(newTime);
   };
 
   const audioElement = track.src ? (
@@ -453,8 +477,12 @@ export function AudioPlayer({
       src={track.src}
       onTimeUpdate={() => {
         if (audioRef.current) {
-          setCurrentTime(audioRef.current.currentTime);
-          setDuration(audioRef.current.duration || duration);
+          if (controlledCurrentTime === undefined) {
+            setUncontrolledCurrentTime(audioRef.current.currentTime);
+          }
+          if (controlledDuration === undefined) {
+            setUncontrolledDuration(audioRef.current.duration || duration);
+          }
         }
       }}
       onEnded={handleTrackEnded}
