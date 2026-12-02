@@ -139,3 +139,45 @@
     filter: brightness(1.22) saturate(1.35);
   }
 }
+
+/* Hide native browser cue rendering inside VideoPlayer so the dynamic overlay renders captions cleanly */
+.rkd-video-player video::cue {
+  color: transparent !important;
+  background-color: transparent !important;
+  text-shadow: none !important;
+}
+
+.rkd-video-player video::-webkit-media-text-track-container,
+.rkd-video-player video::-webkit-media-text-track-display {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Vidstack-style container-scaled caption tokens */
+.rkd-video-captions {
+  --rkd-cue-scale: 1;
+  --rkd-cue-font-size: clamp(
+    14px,
+    calc(var(--rkd-overlay-height, 400px) * 0.043 * var(--rkd-cue-scale)),
+    52px
+  );
+  --rkd-cue-line-height: calc(var(--rkd-cue-font-size) * 1.48);
+  --rkd-cue-padding-x: calc(var(--rkd-cue-font-size) * 0.42);
+  --rkd-cue-padding-y: calc(var(--rkd-cue-font-size) * 0.16);
+  --rkd-cue-bg: rgba(9, 9, 11, 0.8);
+  --rkd-cue-color: #ffffff;
+  --rkd-cue-radius: 0px;
+}
+
+.rkd-video-cue {
+  display: inline;
+  font-size: var(--rkd-cue-font-size);
+  line-height: var(--rkd-cue-line-height);
+  padding: var(--rkd-cue-padding-y) var(--rkd-cue-padding-x);
+  background-color: var(--rkd-cue-bg);
+  color: var(--rkd-cue-color);
+  border-radius: var(--rkd-cue-radius);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

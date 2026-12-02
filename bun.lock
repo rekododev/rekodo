@@ -7,7 +7,7 @@
     },
     "packages/player": {
       "name": "@rekodo/player",
-      "version": "0.1.0",
+      "version": "0.0.2",
       "devDependencies": {
         "@types/react": "^19.0.10",
         "react": "^19.0.0",
