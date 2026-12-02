@@ -1,10 +1,160 @@
-# Rekodo — Page & Audio Wiring Recipes
+# Rekodo — Page & Audio/Video Wiring Recipes
 
-Reference compositions for building clean, authentic Rekodo interfaces.
+Reference compositions for building clean, authentic Rekodo interfaces with `@rekodo/react` and `@rekodo/player`.
 
 ---
 
-## 1. Wiring HTML5 `<audio>` to Rekodo Decks
+## 0. Wiring `@rekodo/player` (Audio + HLS Video)
+
+### Audio Engine (`useAudioPlayer` + `useAudioAnalyser`)
+
+```tsx
+import { AudioPlayer, Lyrics, Tracklist, Waveform } from "@rekodo/react";
+import {
+  useAudioAnalyser,
+  useAudioPlayer,
+  useKeyboardShortcuts,
+} from "@rekodo/player/react";
+import type { MediaTrack } from "@rekodo/player";
+
+export function HeadlessAudioDeck({ tracks }: { tracks: MediaTrack[] }) {
+  const audio = useAudioPlayer({
+    tracks,
+    analyser: true,
+    persist: true,
+  });
+
+  useKeyboardShortcuts(audio.player);
+  const levels = useAudioAnalyser(audio.player, { bars: 12, fps: 30 });
+
+  return (
+    <div className="space-y-6">
+      <AudioPlayer
+        variant="inline"
+        showTonearm
+        repeatMode={audio.repeat}
+        shuffle={audio.shuffle}
+        onRepeatModeChange={audio.setRepeat}
+        onShuffleChange={audio.setShuffle}
+        onNext={() => void audio.next()}
+        onPrev={() => void audio.prev()}
+        onPlayChange={(playing) => (playing ? void audio.play() : audio.pause())}
+        track={{
+          title: audio.currentTrack?.title ?? "",
+          artist: audio.currentTrack?.artist ?? "",
+          cover: audio.currentTrack?.artwork,
+          format: audio.currentTrack?.format,
+          duration: audio.duration,
+        }}
+      />
+      <Waveform progress={audio.progress} onSeek={audio.seekProgress} accent="violet" />
+      <Tracklist
+        tracks={audio.tracks.map((t) => ({
+          id: t.id,
+          title: t.title ?? "Untitled",
+          artist: t.artist ?? "",
+          duration: "03:00",
+        }))}
+        activeTrackId={audio.currentTrack?.id}
+        isPlaying={audio.isPlaying}
+        onSelectTrack={(t) => void audio.select(t.id, true)}
+      />
+      <Lyrics
+        lines={audio.lyrics}
+        activeIndex={audio.activeLyricIndex}
+        currentTime={audio.currentTime}
+        onSelectLine={(line) => line.time !== undefined && audio.seek(line.time)}
+      />
+    </div>
+  );
+}
+```
+
+### HLS Video Monitor (`useVideoPlayer` + `VideoPlayer`)
+
+```tsx
+import Hls from "hls.js";
+import { VideoPlayer } from "@rekodo/react";
+import { useKeyboardShortcuts, useVideoPlayer } from "@rekodo/player/react";
+import { createHlsJsAdapter, createNativeHlsAdapter } from "@rekodo/player/streaming";
+
+export function HlsVideoMonitor() {
+  const video = useVideoPlayer({
+    streamingAdapters: [createHlsJsAdapter(Hls), createNativeHlsAdapter()],
+    tracks: [
+      {
+        id: "archive-reel",
+        src: "/video/sprite-fight/master.m3u8",
+        type: "application/vnd.apple.mpegurl",
+        poster: "/video/sprite-fight/poster.webp",
+        title: "Sprite Fright — Blender Studio",
+        chapters: [
+          { id: "opening", title: "01 / Opening", startTime: 0, endTime: 17 },
+          { id: "snail", title: "02 / Mr. Snail", startTime: 17, endTime: 45 },
+        ],
+        textTracks: [
+          {
+            src: "/video/sprite-fight/subs/english.vtt",
+            label: "English",
+            srclang: "en",
+            kind: "subtitles",
+            default: true,
+          },
+        ],
+      },
+    ],
+  });
+
+  useKeyboardShortcuts(video.player, { seekStep: 1 });
+
+  return (
+    <VideoPlayer
+      ref={video.containerRef}
+      videoRef={video.videoRef}
+      poster="/video/sprite-fight/poster.webp"
+      thumbnails="/video/sprite-fight/thumbnails.vtt"
+      title={video.currentTrack?.title}
+      variant="flat"
+      accent="violet"
+      isPlaying={video.isPlaying}
+      currentTime={video.currentTime}
+      duration={video.duration}
+      buffered={video.bufferedProgress * video.duration}
+      volume={video.volume}
+      muted={video.muted}
+      playbackRate={video.playbackRate}
+      loop={video.repeat === "one"}
+      isFullscreen={video.isFullscreen}
+      isPiP={video.isPiP}
+      chapters={video.chapters}
+      subtitles={video.textTracks.map((t) => ({
+        id: t.index,
+        label: t.label,
+        language: t.language,
+      }))}
+      activeSubtitle={video.activeTextTrackIndex >= 0 ? video.activeTextTrackIndex : null}
+      audioTracks={video.audioTracks}
+      activeAudioTrack={video.audioTracks.find((t) => t.active)?.id}
+      onPlayPause={() => void video.toggle()}
+      onSeek={video.seek}
+      onVolumeChange={video.setVolume}
+      onMuteToggle={video.toggleMute}
+      onPlaybackRateChange={video.setPlaybackRate}
+      onLoopChange={(loop) => video.setRepeat(loop ? "one" : "off")}
+      onPipToggle={() => void video.togglePiP()}
+      onAudioTrackChange={video.setAudioTrack}
+      onSubtitleChange={(id) =>
+        id === null ? video.disableTextTracks() : video.setTextTrack(Number(id))
+      }
+      onFullscreenToggle={() => void video.toggleFullscreen()}
+    />
+  );
+}
+```
+
+---
+
+## 1. Wiring Raw HTML5 `<audio>` to Rekodo Decks
 
 All Rekodo audio primitives are controlled. Keep a single audio state hook and pass `isPlaying`, `progress` (`0..1`), `duration`, and `onSeek` to `CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, and `Lyrics`:
 

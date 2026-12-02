@@ -1,19 +1,20 @@
 ---
 name: rekodo
-description: Build nocturnal, audio-first React interfaces with Rekodo (CassettePlayer, Vinyl, AudioPlayer, VideoPlayer, Waveform, Setlist, Discography, AlbumArt, Lyrics, ZineCard, and accessible Tailwind Variants primitives). Use when creating music apps, artist pages, record label catalogs, live-house setlists, or dark audio dashboards with @rekodo/react.
+description: Build nocturnal, audio-first React interfaces and media players with Rekodo (@rekodo/react + @rekodo/player: CassettePlayer, Vinyl, AudioPlayer, VideoPlayer, Waveform, Setlist, Discography, AlbumArt, Lyrics, ZineCard, HLS/DASH streaming, Web Audio analyser, and accessible Tailwind Variants primitives). Use when creating music apps, video players, artist pages, record label catalogs, live-house setlists, or dark audio dashboards with @rekodo/react or @rekodo/player.
 ---
 
 # Rekodo Skill
 
-Use this skill whenever the user wants to build, style, or debug React UI using **Rekodo** (`@rekodo/react`).
+Use this skill whenever the user wants to build, style, or debug React UI or audio/video playback using **Rekodo** (`@rekodo/react` v0.1.5 and `@rekodo/player` v0.0.3).
 
 ---
 
 ## 1. Setup Checklist
 
-1. Install the package:
+1. Install the packages:
    ```bash
    bun add @rekodo/react
+   bun add @rekodo/player   # Optional headless audio/video/streaming engine
    ```
 2. Import the base stylesheet **once** at the app root (e.g., `main.tsx`, `layout.tsx`, or `global.css`):
    ```tsx
@@ -33,18 +34,18 @@ Use this skill whenever the user wants to build, style, or debug React UI using 
 
 ---
 
-## 3. Component Selection Map
+## 3. Component Selection Map (`@rekodo/react` — 46 Components)
 
 | Need | Rekodo Component(s) | Key Props |
 | :--- | :--- | :--- |
 | Analog tape deck | `CassettePlayer` | `title`, `artist`, `side` (`"A" \| "B"`), `isPlaying`, `progress` (`0..1`), `duration`, `accent="violet"`, `onPlayPause`, `onFlipSide`, `onSeek` |
 | Spinning vinyl record | `Vinyl` | `isSpinning`, `size` (`"xs" \| "sm" \| "md" \| "lg" \| "xl"`), `showTonearm`, `cover` |
-| All-in-one vinyl deck | `AudioPlayer` | `track` (`{ title, artist, cover?, src?, format?, bitrate?, duration? }`), `variant` (`"inline" \| "square" \| "compact" \| "floating"`), `showTonearm`, `repeatMode`, `shuffle`, `onPlayChange` |
-| Minimalist video player | `VideoPlayer` | `variant` (`"flat" \| "cinema" \| "crt"`), `accent="violet"`, `src`, `poster`, `title`, `meta`, `isPlaying`, `progress`, `onPlayPause`, `onSeek` |
-| Audio scrubber | `Waveform` | `variant` (`"bars" \| "mirror" \| "curve" \| "steps"`), `accent="violet"`, `progress` (`0..1`), `duration`, `showTime`, `onSeek` |
+| All-in-one vinyl deck | `AudioPlayer` | `track` (`{ title, artist, cover?, src?, format?, bitrate?, duration? }`), `variant` (`"inline" \| "square" \| "compact" \| "floating"`), `showTonearm`, `repeatMode`, `shuffle`, `onPlayChange`, `onNext`, `onPrev` |
+| Minimalist video player | `VideoPlayer` | `variant` (`"flat" \| "cinema" \| "crt"`), `accent="violet"`, `src`, `poster`, `thumbnails` (WebVTT sprite URL), `title`, `meta`, `videoRef`, `isPlaying`, `currentTime`, `duration`, `buffered`, `volume`, `muted`, `playbackRate`, `loop`, `isFullscreen`, `isPiP`, `qualities`, `quality`, `audioTracks`, `activeAudioTrack`, `subtitles`, `activeSubtitle`, `chapters`, `enableScreenshot`, `onScreenshot`, `seekStep`, `skipStep`, plus `onPlayPause`, `onSeek`, `onVolumeChange`, `onMuteToggle`, `onPlaybackRateChange`, `onLoopChange`, `onPipToggle`, `onQualityChange`, `onAudioTrackChange`, `onSubtitleChange`, `onFullscreenToggle` |
+| Audio scrubber | `Waveform` | `variant` (`"bars" \| "mirror" \| "curve" \| "steps"`), `accent="violet"`, `progress` (`0..1`), `duration`, `peaks`, `showTime`, `onSeek` |
 | Frequency bars | `Equalizer` | `isPlaying`, `bars`, `size` (`"sm" \| "default" \| "lg"`), `color="violet"` |
 | Track queue | `Tracklist` | `tracks`, `activeTrackId`, `isPlaying`, `onSelectTrack`, `title`, `showCover`, `showFormat` |
-| Synced / bilingual lyrics | `Lyrics` | `mode` (`"synced" \| "sheet"`), `lines`, `currentTime`, `accent="violet"`, `onSelectLine` |
+| Synced / bilingual lyrics | `Lyrics` | `mode` (`"synced" \| "sheet"`), `lines`, `activeIndex`, `currentTime`, `accent="violet"`, `onSelectLine` |
 | Live gig setlist | `Setlist` | `entries`, `encore`, `activeId`, `isPlaying`, `venue`, `date`, `variant="stage"`, `accent="violet"`, `tape` |
 | Release catalog | `Discography`, `NavRibbon` | `Discography`: `layout` (`"grid" \| "list"`), `artVariant="sleeve"`, `releases`, `accent="violet"`; `NavRibbon`: `items`, `value`, `onValueChange`, `variant` (`"pill" \| "sharp"`) |
 | Physical packaging | `AlbumArt` | `variant` (`"sleeve" \| "jewel" \| "poster"`), `size` (`"sm" \| "md" \| "lg" \| "full"`), `vinylPeek`, `catalogNumber`, `format`, `isPlaying` |
@@ -56,16 +57,29 @@ Use this skill whenever the user wants to build, style, or debug React UI using 
 | Wayfinding | `Breadcrumb` | `variant` (`"station" \| "alley"`), `items` |
 | Searchable / creatable dropdown | `Combobox` | `options`, `value`/`onValueChange`, `multiple`, `values`/`onValuesChange`, `creatable`, `onCreateOption`, `clearable`, `accent` |
 | Date & range picker | `DatePicker`, `Calendar` | `mode` (`"single" \| "range"`), `value`/`onValueChange`, `range`/`onRangeChange`, `minDate`, `maxDate`, `fromYear`, `toYear`, `locale`, `accent` |
-| Core UI primitives | `Button`, `Badge`, `Card`, `Tabs`, `Accordion`, `Dialog`, `Drawer`, `DropdownMenu`, `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Switch`, `Table`, `Toaster`/`toast`, `Tooltip`, `Avatar`/`AvatarGroup`, `Kbd`, `EmptyState`, `FileUpload`, `Alert`, `Backdrop` | Accessible custom React + Tailwind Variants APIs (`Button` supports `asChild` via `@radix-ui/react-slot`) |
+| Progress & async loading | `ProgressBar`, `SubmitButton`, `Spinner`, `LoadingState` | `ProgressBar`: `value`, `max`, `indeterminate`, `variant` (`"default" \| "segmented" \| "striped" \| "brutalist"`), `accent`; `SubmitButton`: `status` (`"idle" \| "loading" \| "success" \| "error"`); `Spinner`: `variant` (`"ring" \| "bars" \| "dots"`) |
+| Editorial label | `Label` | `title`, `subtitle` (`<title> // <subtitle>` format) |
+| Core UI primitives | `Button`, `Badge`, `Card`, `Tabs`, `Accordion`, `Dialog`, `Drawer`, `DropdownMenu`, `Input`, `Textarea`, `Select`, `Switch`, `Table`, `Toaster`/`toast`, `Tooltip`, `Avatar`/`AvatarGroup`, `Kbd`, `EmptyState`, `FileUpload`, `Alert`, `Backdrop` | Accessible custom React + Tailwind Variants APIs (`Button` supports `asChild` via `@radix-ui/react-slot`) |
 
 ---
 
-## 4. Audio Engine Rule
+## 4. Headless Playback Engine (`@rekodo/player`)
 
-Core Rekodo audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are **100% presentational**. Never expect them to decode or play audio internally — hold `isPlaying`, `currentTime`, and `duration` in React state (or a custom hook wrapping HTML5 `<audio>`, Howler.js, or Web Audio API) and pass derived `progress = duration > 0 ? currentTime / duration : 0` into the components. Higher-level `AudioPlayer` and `VideoPlayer` decks optionally play native HTML5 `<audio>` / `<video>` when `src` is provided (`VideoPlayer` also supports full controlled/engine-agnostic mode).
+Core Rekodo audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are **100% presentational**. Pair them with `@rekodo/player` (or your own HTML5/Howler/Web Audio controller):
+
+| Subpath | Key Exports |
+| :--- | :--- |
+| `@rekodo/player` | `createPlayer`, `MediaEngine`, `QueueManager`, `parseLrc`, `getActiveLyricIndex`, `attachKeyboardShortcuts`, `PlayerPersistence`, `createMediaSessionBridge` |
+| `@rekodo/player/audio` | `createAudioPlayer`, `AudioPlayerEngine`, `AudioAnalyser`, `extractWaveformPeaks`, `extractPeaksFromUrl` |
+| `@rekodo/player/video` | `createVideoPlayer`, `VideoPlayerEngine`, `IdleController`, Fullscreen / PiP / TextTrack helpers |
+| `@rekodo/player/streaming` | `createHlsJsAdapter(Hls)`, `createNativeHlsAdapter()`, `createDashJsAdapter(dashjs)` |
+| `@rekodo/player/react` | `PlayerProvider`, `usePlayerContext`, `usePlayerState`, `useAudioPlayer`, `useVideoPlayer`, `useAudioAnalyser`, `useKeyboardShortcuts` |
+
+- **Audio:** Use `useAudioPlayer({ tracks, analyser: true, persist: true })` + `useAudioAnalyser(audio.player, { bars: 12 })` + `useKeyboardShortcuts(audio.player)`.
+- **Video + HLS:** Use `useVideoPlayer({ streamingAdapters: [createHlsJsAdapter(Hls), createNativeHlsAdapter()], tracks })` and forward `ref={video.containerRef}` and `videoRef={video.videoRef}` into `<VideoPlayer />`.
 
 ---
 
 ## 5. Page Recipes
 
-For complete copy-pasteable compositions (Listening Room, Live Stage page, Artist Catalog page, and HTML5 `<audio>` wiring), read [references/recipes.md](references/recipes.md).
+For complete copy-pasteable compositions (`@rekodo/player` Audio & HLS Video wiring, Listening Room, Live Stage page, Artist Catalog page, and raw HTML5 `<audio>` wiring), read [references/recipes.md](references/recipes.md).

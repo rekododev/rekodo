@@ -61,15 +61,15 @@ export function ListeningDeck() {
 }
 ```
 
-## What's Included (41 Components)
+## What's Included (46 Components)
 
-- **Audio & Media:** `CassettePlayer`, `Vinyl`, `AudioPlayer`, `VideoPlayer`, `Waveform`, `Equalizer`, `Tracklist`, `Setlist`, `Lyrics`, `AlbumArt`, `Discography`, `Knob`
-- **Actions & Inputs:** `Button`, `Input`, `Textarea`, `Select`, `Slider`, `Switch`, `FileUpload`
+- **Audio & Media:** `CassettePlayer`, `Vinyl`, `AudioPlayer`, `VideoPlayer` (with WebVTT thumbnails, chapters, captions, PiP, and screenshot capture), `Waveform`, `Equalizer`, `Tracklist`, `Setlist`, `Lyrics`, `AlbumArt`, `Discography`, `Knob`
+- **Actions & Inputs:** `Button`, `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Slider`, `Switch`, `FileUpload`
 - **Layout & Surfaces:** `Card`, `PosterFrame`, `PosterHeader`, `PosterField`, `ChannelList`, `ChannelRow`, `Backdrop`, `StageRuler`, `ZineCard`, `Breadcrumb`, `NavRibbon`, `Tabs`, `Accordion`, `Table`
 - **Overlays & Menus:** `Dialog`, `Drawer`, `DropdownMenu`, `Tooltip`
-- **Feedback & Display:** `Badge`, `ReactionBar`, `Avatar`, `AvatarGroup`, `Alert`, `Toaster` / `toast`, `EmptyState`, `Kbd`
+- **Feedback & Display:** `Badge`, `ReactionBar`, `Avatar`, `AvatarGroup`, `Alert`, `Toaster` / `toast`, `EmptyState`, `ProgressBar`, `SubmitButton` / `Spinner` / `LoadingState`, `Kbd`, `Label`
 
-Core audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are 100% presentational and engine-agnostic — wire them to HTML5 `<audio>`, Howler.js, Tone.js, or the Web Audio API.
+Core audio primitives (`CassettePlayer`, `Vinyl`, `Waveform`, `Equalizer`, `Tracklist`, `Lyrics`, `Knob`) are 100% presentational and engine-agnostic — pair them with [`@rekodo/player`](../player) for headless audio/video/HLS/DASH playback, or wire them to HTML5 `<audio>`, Howler.js, Tone.js, or the Web Audio API.
 
 ## License
 

@@ -16,7 +16,7 @@ Headless, zero-dependency audio & video playback engine for **Rekodo** — desig
 
 ```tsx
 import { useAudioPlayer, useKeyboardShortcuts } from "@rekodo/player/react";
-import { Vinyl, Waveform, Lyrics, Tracklist } from "@rekodo/react";
+import { Button, Vinyl, Waveform, Lyrics, Tracklist } from "@rekodo/react";
 
 export function ListeningRoom({ tracks }) {
   const player = useAudioPlayer({
@@ -29,7 +29,10 @@ export function ListeningRoom({ tracks }) {
 
   return (
     <>
-      <Vinyl isPlaying={player.isPlaying} onPlayPause={player.toggle} />
+      <Vinyl isSpinning={player.isPlaying} showTonearm />
+      <Button onClick={() => void player.toggle()}>
+        {player.isPlaying ? "Pause" : "Play"}
+      </Button>
       <Waveform progress={player.progress} onSeek={player.seekProgress} />
       <Lyrics
         lines={player.lyrics}
